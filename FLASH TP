@@ -1,0 +1,211 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local character = player.Character or player.CharacterAdded:Wait()
+local root = character:WaitForChild("HumanoidRootPart")
+
+
+-- SETTINGS
+local TP_DISTANCE = 91.5
+local COOLDOWN = false
+
+
+------------------------------------------------
+-- GUI
+------------------------------------------------
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "IXEY HUB"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0,500,0,350)
+main.Position = UDim2.new(0.5,-250,0.5,-175)
+main.BackgroundColor3 = Color3.fromRGB(0,0,0)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,15)
+corner.Parent = main
+
+
+-- Stars background
+for i = 1,100 do
+	
+	local star = Instance.new("TextLabel")
+	star.Size = UDim2.new(0,10,0,10)
+	star.Position = UDim2.new(
+		math.random(),
+		0,
+		math.random(),
+		0
+	)
+
+	star.BackgroundTransparency = 1
+	star.Text = "★"
+	star.TextColor3 = Color3.fromRGB(255,255,255)
+	star.TextScaled = true
+	star.Parent = main
+end
+
+
+-- Title
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,60)
+title.BackgroundTransparency = 1
+title.Text = "IXEY HUB"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+
+
+------------------------------------------------
+-- CAMERA ALIGN
+------------------------------------------------
+
+local function AlignCamera()
+
+	camera.CameraType = Enum.CameraType.Scriptable
+
+	local camPos =
+		root.CFrame * CFrame.new(0,4,-12)
+
+	local tween = TweenService:Create(
+		camera,
+		TweenInfo.new(
+			0.25,
+			Enum.EasingStyle.Sine
+		),
+		{
+			CFrame = camPos
+		}
+	)
+
+	tween:Play()
+
+	task.wait(.3)
+
+	camera.CameraType = Enum.CameraType.Custom
+
+end
+
+
+
+------------------------------------------------
+-- FLASH TELEPORT
+------------------------------------------------
+
+local function FlashTP()
+
+	if COOLDOWN then return end
+	COOLDOWN = true
+
+
+	character = player.Character
+	root = character:WaitForChild("HumanoidRootPart")
+
+
+	local direction = root.CFrame.LookVector
+
+	local newPosition =
+		root.Position + (direction * TP_DISTANCE)
+
+
+	root.CFrame =
+		CFrame.new(
+			newPosition,
+			newPosition + direction
+		)
+
+
+
+	-- Flash effect
+
+	local flash = Instance.new("Part")
+	flash.Anchored = true
+	flash.CanCollide = false
+	flash.Material = Enum.Material.Neon
+	flash.Size = Vector3.new(5,5,5)
+	flash.Position = root.Position
+	flash.Parent = workspace
+
+
+	TweenService:Create(
+		flash,
+		TweenInfo.new(.2),
+		{
+			Transparency = 1,
+			Size = Vector3.new(15,15,15)
+		}
+	):Play()
+
+
+	task.wait(.2)
+
+	flash:Destroy()
+
+
+	AlignCamera()
+
+
+	task.wait(2)
+	COOLDOWN = false
+
+end
+
+
+
+------------------------------------------------
+-- BUTTON
+------------------------------------------------
+
+local button = Instance.new("TextButton")
+
+button.Size = UDim2.new(0,220,0,60)
+
+button.Position =
+	UDim2.new(
+		0.5,
+		-110,
+		0.65,
+		0
+	)
+
+button.Text = "FLASH TP"
+
+button.TextColor3 =
+	Color3.fromRGB(255,255,255)
+
+button.BackgroundColor3 =
+	Color3.fromRGB(25,25,25)
+
+button.TextScaled = true
+
+button.Font =
+	Enum.Font.GothamBold
+
+button.Parent = main
+
+
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0,12)
+btnCorner.Parent = button
+
+
+
+button.MouseButton1Click:Connect(function()
+
+	FlashTP()
+
+end)
